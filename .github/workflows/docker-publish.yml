@@ -71,7 +71,7 @@ jobs:
         with:
           images: ${{ steps.cfg.outputs.image }}
           tags: |
-            type=ref,event=branch
+            type=edge
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}

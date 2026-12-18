@@ -1,5 +1,10 @@
 # firecracker-host-finder
 
+[![CI](https://github.com/lefterisALEX/firecracker-host-finder/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/lefterisALEX/firecracker-host-finder/actions/workflows/docker-publish.yml)
+[![Docker Pulls](https://img.shields.io/docker/pulls/lefterisALEX/firecracker-host-finder)](https://hub.docker.com/r/lefterisALEX/firecracker-host-finder)
+[![Image Size](https://img.shields.io/docker/image-size/lefterisALEX/firecracker-host-finder)](https://hub.docker.com/r/lefterisALEX/firecracker-host-finder)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Find cheap **bare-metal** servers you can host Firecracker microVM labs on —
 across the Hetzner Server Auction and OVH Eco (including Kimsufi / SoYouStart).
 
