@@ -1,8 +1,8 @@
 services:
   watcher:
     # Published multi-arch image (amd64 / arm64 / armv7). Override with:
-    #   IMAGE=<user>/firecracker-host-finder:0.1 docker compose up -d
-    image: ${IMAGE:-lefterisALEX/firecracker-host-finder:latest}
+    #   IMAGE=lalx/firecracker-host-finder:0.1 docker compose up -d
+    image: ${IMAGE:-lalx/firecracker-host-finder:latest}
     pull_policy: always
     container_name: firecracker-host-finder
     restart: unless-stopped
