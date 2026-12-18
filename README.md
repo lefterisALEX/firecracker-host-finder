@@ -37,17 +37,25 @@ the refurbished/dedicated auctions for the best value per lab node.
 
 ## Quick start (Docker)
 
+Pulls the published multi-arch image from Docker Hub:
+
 ```bash
 cp config.example.json config.json     # add Pushover creds + your reference host
-docker compose up -d --build           # UI on :8080, polls every 5 min
+docker compose up -d                   # UI on :8080, polls every 5 min
 docker compose logs -f
 ```
 
-Pull a published image instead of building:
+Pin a released version instead of `latest` (recommended):
 
 ```bash
-IMAGE=<dockerhub-user>/firecracker-host-finder:latest docker compose pull
-IMAGE=<dockerhub-user>/firecracker-host-finder:latest docker compose up -d
+IMAGE=lefterisALEX/firecracker-host-finder:0.1 docker compose up -d
+```
+
+Build from source instead of pulling:
+
+```bash
+docker build -t firecracker-host-finder:latest .
+IMAGE=firecracker-host-finder:latest docker compose up -d
 ```
 
 ## Quick start (local)
