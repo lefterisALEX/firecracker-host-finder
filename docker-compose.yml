@@ -2,9 +2,9 @@ services:
   watcher:
     build: .
     # Pull the published image instead of building locally:
-    #   IMAGE=<dockerhub-user>/server-finder:latest docker compose pull
-    #   IMAGE=<dockerhub-user>/server-finder:latest docker compose up -d
-    image: ${IMAGE:-server-finder:latest}
+    #   IMAGE=<dockerhub-user>/firecracker-host-finder:latest docker compose pull
+    #   IMAGE=<dockerhub-user>/firecracker-host-finder:latest docker compose up -d
+    image: ${IMAGE:-firecracker-host-finder:latest}
     container_name: server-finder
     restart: unless-stopped
     init: true
