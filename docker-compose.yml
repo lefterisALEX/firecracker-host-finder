@@ -1,0 +1,25 @@
+services:
+  watcher:
+    build: .
+    # Pull the published image instead of building locally:
+    #   IMAGE=<dockerhub-user>/server-finder:latest docker compose pull
+    #   IMAGE=<dockerhub-user>/server-finder:latest docker compose up -d
+    image: ${IMAGE:-server-finder:latest}
+    container_name: server-finder
+    restart: unless-stopped
+    init: true
+    ports:
+      - "8080:8080"
+    environment:
+      - TZ=${TZ:-Europe/Paris}
+    volumes:
+      - ./config.json:/app/config.json:ro
+      - state:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+volumes:
+  state:

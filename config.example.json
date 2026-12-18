@@ -1,0 +1,80 @@
+{
+  "pushover": {
+    "token": "YOUR_APP_API_TOKEN",
+    "user": "YOUR_USER_KEY",
+    "device": "",
+    "sound": "pushover",
+    "priority": 0
+  },
+  "poll_interval_seconds": 300,
+  "state_file": "/data/state.json",
+  "notify_existing_on_first_run": false,
+  "new_within_hours": 24,
+  "fresh_within_minutes": 15,
+  "references": [
+    {
+      "name": "proxmox",
+      "cpu": "AMD Ryzen 7 3800X",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 64,
+      "ecc": true,
+      "disk_type": "nvme",
+      "usable_disk_gb": 1920,
+      "bandwidth": "500 Mbps",
+      "price_month": 0.0,
+      "setup_fee": 0.0
+    }
+  ],
+  "weights": {
+    "cpu": 1.0,
+    "ram": 1.0,
+    "storage": 1.0
+  },
+  "llm": {
+    "enabled": true,
+    "auto": false,
+    "model": "openai/gpt-4o-mini",
+    "api_key": "",
+    "base_url": "https://openrouter.ai/api/v1/chat/completions",
+    "max_listings": 40,
+    "timeout": 60,
+    "cache_file": "/data/llm_cache.json"
+  },
+  "ui": {
+    "enabled": true,
+    "host": "0.0.0.0",
+    "port": 8080,
+    "base_url": "http://raspberrypi.local:8080",
+    "ai_file": "/data/ai_scores.json"
+  },
+  "sources": {
+    "hetzner_auction": {
+      "enabled": true
+    },
+    "ovh_eco": {
+      "enabled": true,
+      "subsidiary": "FR",
+      "config_ram_gb": 64
+    }
+  },
+  "filters": {
+    "min_ram_gb": 32,
+    "preferred_ram_gb": 64,
+    "min_usable_disk_gb": 250,
+    "reject_hdd_only": true,
+    "locations": []
+  },
+  "alerts": {
+    "notify_on": [
+      "new",
+      "price_drop"
+    ],
+    "prefer_zen2": true,
+    "max_price_per_node_eur": null,
+    "min_usable_nodes": 1,
+    "only_better_than_reference": false,
+    "beat_reference_max_price_per_node_ratio": 1.0,
+    "beat_reference_min_overall": 0.0
+  }
+}

@@ -1,0 +1,13 @@
+.git
+.github
+.gitignore
+config.json
+config.json.bak
+*.bak
+state.json
+state.json.tmp
+llm_cache.json
+ai_scores.json
+__pycache__
+*.pyc
+.env

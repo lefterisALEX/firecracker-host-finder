@@ -1,0 +1,9 @@
+config.json
+config.json.bak
+*.bak
+state.json
+llm_cache.json
+ai_scores.json
+__pycache__/
+*.pyc
+.env
