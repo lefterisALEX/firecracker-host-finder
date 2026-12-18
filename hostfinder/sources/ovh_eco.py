@@ -12,8 +12,8 @@ import json
 import re
 import urllib.request
 
+from .. import cpu as cpu_mod
 from .base import Listing
-import cpu as cpu_mod
 
 CATALOG_URL = "https://api.ovh.com/1.0/order/catalog/public/eco?ovhSubsidiary={sub}"
 ECOSITE = {"FR": "https://eco.ovhcloud.com/fr/",

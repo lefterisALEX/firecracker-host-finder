@@ -11,8 +11,8 @@ import os
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import app_state
-import llm
+from . import llm
+from . import state as app_state
 
 
 def row_to_dict(l, ai=None):

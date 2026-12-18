@@ -112,17 +112,20 @@ lives in `state.json` on the `/data` volume. A host alerts **once**, and only
 re-alerts if its price drops below the last price you were told about. Restarts
 don't re-notify.
 
-## Architecture
+## Layout
 
 ```
-watcher.py              poll -> filter -> size -> compare -> alert (loop | --once | --list)
-sources/                hetzner_auction.py, ovh_eco.py  -> normalized Listing
-filters.py              hard filters (bare metal, arch, CPU class, RAM, disk)
-scoring.py              usable_nodes, €/node, vs-reference ratios, ranking
-cpu.py + cpu_table.json CPU classifier (family/gen/cores/threads/Zen2)
-llm.py                  optional on-demand AI review (OpenRouter)
-notify.py               Pushover + message formatting
-ui.py                   stdlib HTTP server + single-page UI
+watcher.py                    thin entrypoint -> hostfinder.cli:main (also: python3 -m hostfinder)
+hostfinder/
+  cli.py                      poll -> filter -> size -> compare -> alert (loop | --once | --list)
+  cpu.py + cpu_table.json     CPU classifier (family/gen/cores/threads/Zen2) + specs table
+  filters.py                  hard filters (bare metal, arch, CPU class, RAM, disk)
+  scoring.py                  usable_nodes, €/node, vs-reference ratios, ranking
+  notify.py                   Pushover + message formatting
+  llm.py                      optional on-demand AI review (OpenRouter)
+  ui.py                       stdlib HTTP server + single-page UI
+  state.py                    shared state between poller and UI
+  sources/                    hetzner_auction.py, ovh_eco.py -> normalized Listing
 ```
 
 ## Notes

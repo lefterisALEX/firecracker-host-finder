@@ -3,8 +3,8 @@
 import json
 import urllib.request
 
+from .. import cpu as cpu_mod
 from .base import Listing
-import cpu as cpu_mod
 
 DATA_URL = "https://www.hetzner.com/_resources/app/data/app/live_data_sb.json"
 SB_URL = "https://www.hetzner.com/sb/"

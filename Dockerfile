@@ -6,8 +6,8 @@ RUN useradd --create-home --uid 1000 app \
     && mkdir -p /data \
     && chown app:app /data
 
-COPY watcher.py cpu.py cpu_table.json filters.py scoring.py notify.py llm.py ui.py app_state.py ./
-COPY sources ./sources
+COPY watcher.py ./
+COPY hostfinder ./hostfinder
 
 USER app
 
