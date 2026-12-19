@@ -258,6 +258,14 @@ function makeRow(x, rid, shown){
     `<td class="num airam">${ai(x.ai_ram)}</td>`+
     `<td class="num aidisk">${ai(x.ai_disk)}</td>`+
     `<td><button onclick="review('${x.id}',this)">${x.ai_score!=null?'View':'Review'}</button> ${order}</td>`;
+  if (!x.is_reference) {
+    tr.style.cursor = 'pointer';
+    tr.title = 'Open details';
+    tr.addEventListener('click', e=>{
+      if (e.target.closest('button, input, a, form, select')) return;
+      location.href = 's/' + x.source + '/' + x.raw_id;
+    });
+  }
   return tr;
 }
 
@@ -398,6 +406,125 @@ load();
 </html>"""
 
 
+_DETAIL_STYLE = """
+  :root { color-scheme: dark; }
+  body { font: 14px/1.5 system-ui, sans-serif; background:#0f1115; color:#e6e6e6; margin:0; padding:18px 20px; max-width:720px; }
+  a { color:#7fb3ff; }
+  h1 { font-size:18px; margin:0 0 2px; }
+  .sub { color:#8b93a1; margin:0 0 16px; font-size:12px; }
+  dl { display:grid; grid-template-columns:max-content 1fr; gap:6px 18px; margin:0 0 16px; }
+  dt { color:#8b93a1; }
+  dd { margin:0; }
+  .zen { color:#7CFC9A; font-weight:700; }
+  .badge { display:inline-block; padding:1px 6px; border-radius:4px; background:#173a24; color:#4ea36f; font-size:11px; margin-left:6px; vertical-align:middle; }
+  .ai { background:#161922; border:1px solid #2b2f38; border-radius:8px; padding:12px 14px; margin:0 0 16px; white-space:pre-wrap; line-height:1.5; }
+  .ai .score { font-size:20px; font-weight:800; color:#c9a0ff; }
+  .ai .sub2 { color:#8b93a1; margin:2px 0 8px; }
+  .ai .sub2 b { color:#c9a0ff; }
+  .btn { display:inline-block; background:#2a2f3a; color:#e6e6e6; border:1px solid #3a4150; border-radius:6px; padding:8px 14px; text-decoration:none; cursor:pointer; font:inherit; }
+  .btn:hover { background:#333a47; }
+  .of { display:inline; margin:0; }
+  .ref { color:#9ad; font-size:12px; margin:0 0 16px; }
+"""
+
+
+def _esc(s):
+    return (str(s if s is not None else "")
+            .replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+
+
+def _order_html(l):
+    if getattr(l, "is_reference", False):
+        return ""
+    if l.source == "hetzner_auction":
+        rid = _esc(l.id)
+        return (
+            '<form class="of" method="post" '
+            'action="https://robot.hetzner.com/order/marketConfirm" '
+            'target="_blank" rel="noopener">'
+            f'<input type="hidden" name="id" value="{rid}">'
+            f'<input type="hidden" name="server_id" value="{rid}">'
+            '<input type="hidden" name="culture" value="en_GB">'
+            '<input type="hidden" name="ip[1266]" value="1">'
+            '<input type="hidden" name="currency" value="EUR">'
+            '<button type="submit" class="btn">Order on Hetzner &#8599;</button>'
+            '</form>'
+        )
+    return (f'<a class="btn" href="{_esc(l.url)}" target="_blank" '
+            'rel="noopener">Open OVH Eco &#8599;</a>')
+
+
+def server_page(cfg, l):
+    ai = (app_state.STATE.get("ai") or {}).get(f"{l.source}:{l.id}") or {}
+
+    def item(k, v):
+        return f"<dt>{k}</dt><dd>{v}</dd>"
+
+    zen = ' <span class="zen">\u2713 Zen2</span>' if l.zen2 else ""
+    badge = (' <span class="badge">new</span>'
+             if getattr(l, "is_new", False) else "")
+    items = [item("model", _esc(l.cpu_name) + zen + badge)]
+    items.append(item("cores", f"{l.cores} cores / {l.threads} threads"))
+    items.append(item("RAM", f"{l.ram_gb} GB" + (" ECC" if l.ecc else "")))
+    disk = f"{l.usable_disk_gb} GB {_esc((l.disk_type or '').upper())}"
+    if l.disks:
+        disk += f" ({_esc(', '.join(l.disks))})"
+    items.append(item("disk", disk))
+    if l.location:
+        items.append(item("location", _esc(l.location)))
+    if l.bandwidth:
+        items.append(item("network", _esc(l.bandwidth)))
+    cost = f"\u20ac{l.price_month:.2f}/mo"
+    if l.setup_fee:
+        cost += f" + \u20ac{l.setup_fee:g} setup"
+    items.append(item("cost", cost))
+    if getattr(l, "usable_nodes", None) is not None:
+        items.append(item("nodes", str(l.usable_nodes)))
+    if getattr(l, "price_per_node", None) is not None:
+        items.append(item("\u20ac / node", f"{l.price_per_node:.2f}"))
+    vs = [f"{lbl} \u00d7{getattr(l, attr):.2f}"
+          for lbl, attr in (("CPU", "vs_cpu"), ("RAM", "vs_ram"),
+                            ("DISK", "vs_stor"), ("ALL", "overall"))
+          if getattr(l, attr, None) is not None]
+    if vs:
+        items.append(item("vs ref", _esc(" \u00b7 ".join(vs))))
+
+    ai_html = ""
+    if ai.get("score") is not None:
+        sub = "  ".join(f"{k} <b>{round(ai[v])}</b>"
+                        for k, v in (("CPU", "cpu"), ("RAM", "ram"), ("DISK", "disk"))
+                        if ai.get(v) is not None)
+        ai_html = (
+            '<div class="ai"><div class="score">'
+            f'{round(ai["score"])}/100</div>'
+            + (f'<div class="sub2">{sub}</div>' if sub else "")
+            + _esc(ai.get("reason", "")) + "</div>"
+        )
+
+    ref = app_state.STATE.get("primary")
+    ref_html = ""
+    if ref:
+        ref_html = (f'<p class="ref">Reference: {_esc(ref.get("name", "ref"))} '
+                    f'\u2014 {_esc(ref.get("cpu", "?"))} '
+                    f'(1.00\u00d7 = identical)</p>')
+
+    return (
+        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+        f"<title>{_esc(l.provider)} {_esc(l.id)} \u2014 Firecracker host</title>"
+        f"<style>{_DETAIL_STYLE}</style></head><body>"
+        f"<h1>{_esc(l.provider)} \u2014 {_esc(l.cpu_name)}</h1>"
+        f"<p class=\"sub\">{_esc(l.source)}:{_esc(l.id)}"
+        + (f" \u00b7 {_esc(l.location)}" if l.location else "") + "</p>"
+        + ref_html
+        + f"<dl>{''.join(items)}</dl>"
+        + ai_html
+        + _order_html(l)
+        + "<p style=\"margin-top:18px\"><a href=\"/\">\u2190 all servers</a></p>"
+        "</body></html>"
+    )
+
+
 def _ai_path(cfg):
     return cfg.get("ui", {}).get("ai_file")
 
@@ -439,10 +566,27 @@ class Handler(BaseHTTPRequestHandler):
     def _json(self, obj, code=200):
         self._send(code, json.dumps(obj), "application/json")
 
+    def _serve_server(self, path):
+        parts = path.strip("/").split("/")
+        if len(parts) != 3:
+            self._send(404, "not found", "text/plain")
+            return
+        _, source, sid = parts
+        rows = app_state.STATE.get("rows", [])
+        listing = next((l for l in rows
+                        if l.source == source and str(l.id) == sid), None)
+        if listing is None:
+            self._send(404, "not found", "text/plain")
+            return
+        cfg = app_state.STATE.get("cfg") or {}
+        self._send(200, server_page(cfg, listing), "text/html; charset=utf-8")
+
     def do_GET(self):
         path = self.path.split("?", 1)[0]
         if path in ("/", "/index.html"):
             self._send(200, PAGE, "text/html; charset=utf-8")
+        elif path.startswith("/s/"):
+            self._serve_server(path)
         elif path == "/api/listings":
             ai = app_state.STATE.get("ai", {})
             rows = app_state.STATE.get("rows", [])
