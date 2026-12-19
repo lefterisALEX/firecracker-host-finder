@@ -162,7 +162,7 @@ def ui_url(cfg, listing=None):
     base = (u.get("base_url")
             or f"http://{u.get('host', 'localhost')}:{u.get('port', 8080)}").rstrip("/")
     if listing is not None:
-        return f"{base}/?id={listing.source}:{listing.id}"
+        return f"{base}/s/{listing.source}/{listing.id}"
     return base + "/"
 
 
@@ -314,8 +314,9 @@ def check_once(cfg, state, dry_run=False):
             key = f"{l.source}:{l.id}"
             if cfg.get("notify_existing_on_first_run") and alert_worthy(l, cfg):
                 if "new" in notify_on:
+                    link = ui_url(cfg, l)
                     pushover(cfg, f"New Firecracker host: {l.provider}",
-                             format_match(l), dry_run, url=ui_url(cfg, l))
+                             format_match(l, link), dry_run, url=link)
             alerted[key] = l.price_month
         save_state(cfg["state_file"],
                    {f"{l.source}:{l.id}": l.price_month for l in ranked},
@@ -338,16 +339,17 @@ def check_once(cfg, state, dry_run=False):
         last = alerted.get(key)
         if last is None:
             if "new" in notify_on:
+                link = ui_url(cfg, l)
                 pushover(cfg, f"New Firecracker host: {l.provider}",
-                         format_match(l), dry_run, url=ui_url(cfg, l))
+                         format_match(l, link), dry_run, url=link)
                 new += 1
             alerted[key] = l.price_month
         elif l.price_month < last:
             if "price_drop" in notify_on:
-                msg = (f"{format_match(l)}\n\nPrice drop: "
-                       f"\u20ac{last:.2f} \u2192 \u20ac{l.price_month:.2f}")
-                pushover(cfg, f"Price drop: {l.provider}", msg, dry_run,
-                         url=ui_url(cfg, l))
+                link = ui_url(cfg, l)
+                note = f"was: \u20ac{last:g}/mo"
+                pushover(cfg, f"Price drop: {l.provider}",
+                         format_match(l, link, note), dry_run, url=link)
                 drop += 1
             alerted[key] = l.price_month
 
